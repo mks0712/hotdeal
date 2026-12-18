@@ -6,9 +6,21 @@
 <title>오늘의 핫딜 | Hotdeal</title>
 <meta name="description" content="매일 골라 올리는 오늘의 핫딜 모음. 쿠팡·토스 특가를 한 곳에서.">
 <meta name="theme-color" content="#111113">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mks0712.github.io/hotdeal/">
+<meta property="og:site_name" content="Hotdeal">
 <meta property="og:title" content="오늘의 핫딜">
-<meta property="og:description" content="매일 골라 올리는 오늘의 핫딜 모음">
-<meta property="og:image" content="assets/logo.png">
+<meta property="og:description" content="쿠팡·토스 특가, 한 페이지에 모아뒀어요. 매일 업데이트">
+<meta property="og:image" content="https://mks0712.github.io/hotdeal/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Hotdeal__">
+<meta name="twitter:title" content="오늘의 핫딜">
+<meta name="twitter:description" content="쿠팡·토스 특가, 한 페이지에 모아뒀어요. 매일 업데이트">
+<meta name="twitter:image" content="https://mks0712.github.io/hotdeal/assets/og.png">
+<link rel="canonical" href="https://mks0712.github.io/hotdeal/">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +82,7 @@
 
   <p class="disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   <p class="warn">⚠️ 핫딜은 금방 끝나요. 올린 뒤에 <b>품절되거나 할인이 끝났거나 가격이 바뀌었을 수 있어요.</b> 구매 전에 상품 페이지에서 가격을 꼭 확인해주세요.</p>
-  <p class="tip">👉 X·인스타 앱에서 링크가 안 열리면 <b>오른쪽 위 ⋮ → 브라우저로 열기</b>를 눌러주세요.</p>
+  <p class="tip">👉 X·스레드·인스타 앱에서 쿠팡이 안 열리면 <b>오른쪽 위 ⋯ → 브라우저로 열기</b>(아이폰은 <b>Safari로 열기</b>)를 눌러주세요.</p>
 
   <main id="list"><p class="empty">불러오는 중…</p></main>
 
@@ -101,6 +113,22 @@
       (x.desc?'<div class="desc">'+esc(x.desc)+'</div>':'')+
       (x.ended?'<span class="btn off">끝난 딜이에요</span></div>':'<span class="btn">'+esc(x.store||'쿠팡')+'에서 보기</span></a>');
   }
+  // 인앱 브라우저(X·스레드·인스타·페북·카톡 등)면 쿠팡 링크를 기본 브라우저로 넘기기 시도
+  var UA=navigator.userAgent||'';
+  var inApp=/Instagram|Barcelona|Threads|FBAN|FBAV|FB_IAB|Twitter|TwitterAndroid|KAKAOTALK|Line\/|NAVER\(inapp|; wv\)/i.test(UA);
+  var isIOS=/iPhone|iPad|iPod/i.test(UA), isAndroid=/Android/i.test(UA);
+  function openOutside(url){
+    var alt=null;
+    if(isIOS) alt='x-safari-'+url;               // iOS 17+ : Safari로 열기
+    else if(isAndroid) alt='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+    if(!alt){ location.href=url; return; }
+    var t=Date.now(); location.href=alt;
+    setTimeout(function(){ if(!document.hidden && Date.now()-t<2500) location.href=url; },1200); // 실패하면 원래 링크로
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest && e.target.closest('a.deal'); if(!a||!inApp) return;
+    e.preventDefault(); openOutside(a.href);
+  });
   fetch('deals.json?v='+Date.now()).then(function(r){return r.json();}).then(function(data){
     var deals=(data.deals||[]).slice().sort(function(a,b){
       if(a.date!==b.date) return a.date<b.date?1:-1;
