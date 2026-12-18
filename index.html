@@ -46,6 +46,10 @@
   .desc{font-size:14px;color:var(--sub);margin-top:4px}
   .btn{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;font-size:15px}
   .old .deal{opacity:.6}
+  .deal.ended{opacity:.45;filter:grayscale(1);pointer-events:none}
+  .deal.ended .price{text-decoration:line-through}
+  .tag.end{background:#52525b}
+  .btn.off{background:#3f3f46;color:var(--sub)}
   .old .price{font-size:26px}
   .empty{color:var(--dim);text-align:center;padding:30px 0}
   footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);text-align:center}
@@ -84,17 +88,21 @@
     var p=d.split('-'); return (+p[1])+'월 '+(+p[2])+'일';
   }
   function card(x){
-    var tags='<span class="tag store">'+esc(x.store||'쿠팡')+'</span>'+(x.badge?'<span class="tag">'+esc(x.badge)+'</span>':'');
-    return '<a class="deal" href="'+esc(x.url)+'" target="_blank" rel="sponsored noopener">'+
+    var tags='<span class="tag store">'+esc(x.store||'쿠팡')+'</span>'+(x.ended?'<span class="tag end">품절·종료</span>':(x.badge?'<span class="tag">'+esc(x.badge)+'</span>':''));
+    var open=x.ended?'<div class="deal ended">':'<a class="deal" href="'+esc(x.url)+'" target="_blank" rel="sponsored noopener">';
+    return open+
       '<div class="tags">'+tags+'</div>'+
       '<p class="title">'+esc(x.title)+'</p>'+
       '<div class="price">'+won(x.price)+'</div>'+
       (x.note?'<div class="note">'+esc(x.note)+'</div>':'')+
       (x.desc?'<div class="desc">'+esc(x.desc)+'</div>':'')+
-      '<span class="btn">'+esc(x.store||'쿠팡')+'에서 보기</span></a>';
+      (x.ended?'<span class="btn off">끝난 딜이에요</span></div>':'<span class="btn">'+esc(x.store||'쿠팡')+'에서 보기</span></a>');
   }
   fetch('deals.json?v='+Date.now()).then(function(r){return r.json();}).then(function(data){
-    var deals=(data.deals||[]).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+    var deals=(data.deals||[]).slice().sort(function(a,b){
+      if(a.date!==b.date) return a.date<b.date?1:-1;
+      return (a.ended?1:0)-(b.ended?1:0);
+    });
     if(!deals.length){ document.getElementById('list').innerHTML='<p class="empty">오늘 딜 준비 중이에요.</p>'; return; }
     var groups={}, order=[];
     deals.forEach(function(d){ if(!groups[d.date]){groups[d.date]=[];order.push(d.date);} groups[d.date].push(d); });

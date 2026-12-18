@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T13:00:00+09:00",
+  "updated": "2026-12-18T13:13:42+09:00",
   "deals": [
     {
       "id": "2026-12-18-gochujang",
@@ -10,7 +10,8 @@
       "price": 12630,
       "note": "평소 14,800원대",
       "desc": "고춧가루·쌀·메주 전부 국산, 무료배송",
-      "url": "https://link.coupang.com/a/jzrlXvrMRw"
+      "url": "https://link.coupang.com/a/jzrlXvrMRw",
+      "ended": true
     },
     {
       "id": "2026-12-18-hp-omen27",
